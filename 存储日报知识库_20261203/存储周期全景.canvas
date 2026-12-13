@@ -1,0 +1,419 @@
+{
+	"nodes": [
+		{
+			"id": "hero",
+			"type": "text",
+			"x": 1040,
+			"y": -900,
+			"width": 1600,
+			"height": 420,
+			"text": "# 🧠 存储周期全景 · Memory Cycle Map\n\n## 缺到 2030 ≠ 涨到 2030\n\n**量**被长协锁死 → **价**的边际调整挤压到现货与下一轮谈判。\n高端（HBM / 服务器 DDR5 / eSSD）紧缺制度化，消费级被牺牲为燃料。\n\n> 数据区间 2026-11-18 ~ 12-03 · 27 份日报交叉核验",
+			"color": "1"
+		},
+		{
+			"id": "doc",
+			"type": "file",
+			"x": 2720,
+			"y": -900,
+			"width": 760,
+			"height": 420,
+			"file": "存储日报知识库_20261203/存储周期深度分析_20261203.md"
+		},
+		{
+			"id": "base",
+			"type": "file",
+			"x": -120,
+			"y": -900,
+			"width": 1080,
+			"height": 420,
+			"file": "存储日报知识库_20261203/存储知识库.base"
+		},
+		{
+			"id": "g_price",
+			"type": "group",
+			"x": 0,
+			"y": 0,
+			"width": 1080,
+			"height": 1540,
+			"label": "① 价格双轨 · Price Dual-Track",
+			"color": "1"
+		},
+		{
+			"id": "g_price_sum",
+			"type": "text",
+			"x": 40,
+			"y": 50,
+			"width": 1000,
+			"height": 360,
+			"text": "### 💵 合约在庆功，现货在退烧\n- DDR5 16Gb **59.00** 美元，跌破 59（−0.73%）\n- DDR4 8Gb 窗口内 **−9.3%**，DDR4 对 DDR5 溢价约 26.9%\n- NAND 现货**三周跌超 20%**，11 月合约 **−8%**（23 个月来第一次）\n\n**机制**：现货是边际出清价，通常领先合约转负 1–2 个季度",
+			"color": "1"
+		},
+		{
+			"id": "g_price_img",
+			"type": "file",
+			"x": 40,
+			"y": 430,
+			"width": 1000,
+			"height": 560,
+			"file": "存储日报知识库_20261203/assets/01_spot_price.png"
+		},
+		{
+			"id": "g_price_ext",
+			"type": "text",
+			"x": 40,
+			"y": 1010,
+			"width": 1000,
+			"height": 490,
+			"text": "| 日报日期 | DDR5 | DDR4 16G | DDR4 8G |\n|---|---|---|---|\n| 11/26 | 60.767 | 77.750 | 43.214 |\n| 11/28 | 60.333 | 76.625 | 42.714 |\n| 12/01 | 60.000 | 76.125 | 42.429 |\n| 12/02 晚 | **59.000** | **74.875** | **41.571** |\n\n来源：TrendForce 18:10 晚盘",
+			"color": "1"
+		},
+		{
+			"id": "g_supply",
+			"type": "group",
+			"x": 1200,
+			"y": 0,
+			"width": 1080,
+			"height": 1540,
+			"label": "② 供给黑洞 · HBM Black Hole",
+			"color": "6"
+		},
+		{
+			"id": "g_supply_sum",
+			"type": "text",
+			"x": 1240,
+			"y": 50,
+			"width": 1000,
+			"height": 360,
+			"text": "### 🕳️ HBM 吞噬与计划性短缺\n- HBM 每 bit 耗晶圆约 **3 倍**，良率 50–70%\n- 投片 **22% → 30%**，容量只有 **9% → 13%**\n- 库存 **< 10 天**，DRAM 满足率 50–60%\n- 三星投资增加 2.9 倍，bit 只增加 1.5 倍",
+			"color": "6"
+		},
+		{
+			"id": "g_supply_img",
+			"type": "file",
+			"x": 1240,
+			"y": 430,
+			"width": 1000,
+			"height": 560,
+			"file": "存储日报知识库_20261203/assets/04_hbm_scissors.png"
+		},
+		{
+			"id": "g_supply_ext",
+			"type": "text",
+			"x": 1240,
+			"y": 1010,
+			"width": 1000,
+			"height": 490,
+			"text": "### 📜 计划性短缺的三个表现\n1. **长约锁死**：三星五年期覆盖 70%；SK 到 2029 年售罄\n2. **挤出消费级**：美光退出 Crucial 和移动 NAND\n3. **成本转嫁**：手机 BOM +100 美元；LPDDR 合约 +40%\n\n> 不是造不出来，而是每一片都名花有主",
+			"color": "6"
+		},
+		{
+			"id": "g_comp",
+			"type": "group",
+			"x": 2400,
+			"y": 0,
+			"width": 1080,
+			"height": 1540,
+			"label": "③ 竞争格局 · Competitive Landscape",
+			"color": "5"
+		},
+		{
+			"id": "g_comp_sum",
+			"type": "text",
+			"x": 2440,
+			"y": 50,
+			"width": 1000,
+			"height": 360,
+			"text": "### 🏆 Q3 DRAM 营收 1,926 亿美元（+24.5%）\n- 三星 **37.8%**（728 亿美元），HBM4 占 HBM 销售额 60%\n- SK 海力士 **28.7%**，环比 **+43.4%**，ASP 涨幅第一\n- 美光 **20.6%**，产能锁定 75%，押金 320 亿美元\n- 南亚科毛利率 86%，但 11/25 跌停",
+			"color": "5"
+		},
+		{
+			"id": "g_comp_img",
+			"type": "file",
+			"x": 2440,
+			"y": 430,
+			"width": 1000,
+			"height": 560,
+			"file": "存储日报知识库_20261203/assets/03_dram_share.png"
+		},
+		{
+			"id": "g_comp_ext",
+			"type": "text",
+			"x": 2440,
+			"y": 1010,
+			"width": 1000,
+			"height": 490,
+			"text": "### ⚠️ 获利创新高 ≠ 股价安全\n台股 11/25 单日跌 **1,926 点（−4.8%）**，南亚科、华邦电、旺宏全部跌停。\n\n市场交易的是**涨幅收敛**，不是当期利润：估值弹性先于盈利见顶。",
+			"color": "5"
+		},
+		{
+			"id": "g_time",
+			"type": "group",
+			"x": 0,
+			"y": 1660,
+			"width": 1080,
+			"height": 1540,
+			"label": "④ 时间轴 · Volume vs Price",
+			"color": "2"
+		},
+		{
+			"id": "g_time_sum",
+			"type": "text",
+			"x": 40,
+			"y": 1710,
+			"width": 1000,
+			"height": 360,
+			"text": "### ⏳ 缺到 2030 ≠ 涨到 2030\n- AMD：部分供应商判断短缺**可能持续到 2030 年**\n- AMD：2027 年 PC 出货**环比下滑**，给服务器腾出内存\n- 合约斜率：Q1 +93~98% → **27Q1E +3~8%**\n\n**量的拐点在 2030 年前后，价的拐点在 27Q1**",
+			"color": "2"
+		},
+		{
+			"id": "g_time_img",
+			"type": "file",
+			"x": 40,
+			"y": 2090,
+			"width": 1000,
+			"height": 560,
+			"file": "存储日报知识库_20261203/assets/06_divergence.png"
+		},
+		{
+			"id": "g_time_ext",
+			"type": "file",
+			"x": 40,
+			"y": 2670,
+			"width": 1000,
+			"height": 490,
+			"file": "存储日报知识库_20261203/assets/02_contract_slope.png"
+		},
+		{
+			"id": "g_china",
+			"type": "group",
+			"x": 1200,
+			"y": 1660,
+			"width": 1080,
+			"height": 1540,
+			"label": "⑤ 中国视角 · China Memory",
+			"color": "4"
+		},
+		{
+			"id": "g_china_sum",
+			"type": "text",
+			"x": 1240,
+			"y": 1710,
+			"width": 1000,
+			"height": 360,
+			"text": "### 🇨🇳 份额翻倍，三道窄门\n- 长鑫 DRAM **5% → 10%**，年底产能 35 万片/月\n- 长存 NAND **11% → 14%**，年底产能 20 万片/月\n- 中芯 N+2 缺口 **160 万颗**；HBM3 良率约 25%\n- 确定性排序：设备材料 > 封装 > 代工 > HBM",
+			"color": "4"
+		},
+		{
+			"id": "g_china_img",
+			"type": "file",
+			"x": 1240,
+			"y": 2090,
+			"width": 1000,
+			"height": 560,
+			"file": "存储日报知识库_20261203/assets/05_china_share.png"
+		},
+		{
+			"id": "g_china_ext",
+			"type": "text",
+			"x": 1240,
+			"y": 2670,
+			"width": 1000,
+			"height": 490,
+			"text": "### 🛡️ MATCH 法案\n管制可能扩到浸润式 DUV、低温刻蚀和**维保**；荷兰抵制。\n\n对国产设备是**净利好**，但真空阀门交期 16–18 个月 → **有订单不等于有收入**\n\n设备国产化率：21% → 26% → 43%",
+			"color": "4"
+		},
+		{
+			"id": "g_watch",
+			"type": "group",
+			"x": 2400,
+			"y": 1660,
+			"width": 1080,
+			"height": 1540,
+			"label": "⑥ 验证与风险 · Catalysts & Risks",
+			"color": "3"
+		},
+		{
+			"id": "g_watch_sum",
+			"type": "text",
+			"x": 2440,
+			"y": 1710,
+			"width": 1000,
+			"height": 360,
+			"text": "### 🎯 未来 30 天要验证的事\n- **12/9–10 美光 FY27Q1**：毛利率 < 86% 视为裂缝\n- **DDR5 能否收回 60**：12 月中旬前\n- **12 月中旬 NDAA**：MATCH 是否纳入\n- 12/11 台积电营收 · 12/16 IEDM · 12/18 A150",
+			"color": "3"
+		},
+		{
+			"id": "g_watch_img",
+			"type": "file",
+			"x": 2440,
+			"y": 2090,
+			"width": 1000,
+			"height": 560,
+			"file": "存储日报知识库_20261203/assets/07_catalyst_calendar.png"
+		},
+		{
+			"id": "g_watch_ext",
+			"type": "text",
+			"x": 2440,
+			"y": 2670,
+			"width": 1000,
+			"height": 490,
+			"text": "### 🚨 风险矩阵\n| 风险 | 概率 | 影响 |\n|---|---|---|\n| 口径风险 | 高 | 中 |\n| 利率（10 年期美债约 5.06%） | 高 | 高 |\n| 需求反噬 | 中 | 高 |\n| 2028 年供给释放 | 中 | 高 |\n| 管制升级 | 中 | 中 |",
+			"color": "3"
+		},
+		{
+			"id": "conclusion",
+			"type": "text",
+			"x": 0,
+			"y": 3360,
+			"width": 3480,
+			"height": 420,
+			"text": "# ✅ 三个明确判断 · Takeaways\n\n1. **不要拿\"缺货到 2030\"去追高存储股**：它是量的判断，靠牺牲消费级来维持\n2. **NAND 已进入绝对价格下跌**：杀伤顺序是模组厂 → 主控 → 原厂\n3. **国产算力进入供应分配阶段**：胜负取决于产能、良率、HBM，不取决于需求\n\n> 2027H2 是高端紧缺和消费级降温的收敛窗口",
+			"color": "4"
+		}
+	],
+	"edges": [
+		{
+			"id": "e1",
+			"fromNode": "hero",
+			"fromSide": "bottom",
+			"toNode": "g_comp",
+			"toSide": "top",
+			"toEnd": "arrow",
+			"label": "总览"
+		},
+		{
+			"id": "e2",
+			"fromNode": "hero",
+			"fromSide": "left",
+			"toNode": "g_price",
+			"toSide": "top",
+			"toEnd": "arrow",
+			"label": "价格面",
+			"color": "1"
+		},
+		{
+			"id": "e3",
+			"fromNode": "hero",
+			"fromSide": "bottom",
+			"toNode": "g_supply",
+			"toSide": "top",
+			"toEnd": "arrow",
+			"label": "供给面",
+			"color": "6"
+		},
+		{
+			"id": "e4",
+			"fromNode": "base",
+			"fromSide": "bottom",
+			"toNode": "g_price",
+			"toSide": "top",
+			"toEnd": "arrow",
+			"label": "节点管理"
+		},
+		{
+			"id": "e5",
+			"fromNode": "doc",
+			"fromSide": "left",
+			"toNode": "hero",
+			"toSide": "right",
+			"toEnd": "arrow",
+			"label": "母文档"
+		},
+		{
+			"id": "e6",
+			"fromNode": "g_supply",
+			"fromSide": "left",
+			"toNode": "g_price",
+			"toSide": "right",
+			"toEnd": "arrow",
+			"label": "HBM 挤出 → 消费级降温",
+			"color": "6"
+		},
+		{
+			"id": "e7",
+			"fromNode": "g_supply",
+			"fromSide": "right",
+			"toNode": "g_comp",
+			"toSide": "left",
+			"toEnd": "arrow",
+			"label": "高端紧缺 → 原厂获利",
+			"color": "5"
+		},
+		{
+			"id": "e8",
+			"fromNode": "g_price",
+			"fromSide": "bottom",
+			"toNode": "g_time",
+			"toSide": "top",
+			"toEnd": "arrow",
+			"label": "现货领先合约",
+			"color": "2"
+		},
+		{
+			"id": "e9",
+			"fromNode": "g_comp",
+			"fromSide": "bottom",
+			"toNode": "g_watch",
+			"toSide": "top",
+			"toEnd": "arrow",
+			"label": "美光财报验证",
+			"color": "3"
+		},
+		{
+			"id": "e10",
+			"fromNode": "g_supply",
+			"fromSide": "bottom",
+			"toNode": "g_china",
+			"toSide": "top",
+			"toEnd": "arrow",
+			"label": "HBM 是国产短板",
+			"color": "4"
+		},
+		{
+			"id": "e11",
+			"fromNode": "g_time",
+			"fromSide": "right",
+			"toNode": "g_china",
+			"toSide": "left",
+			"toEnd": "arrow",
+			"label": "长鑫扩产加速再平衡"
+		},
+		{
+			"id": "e12",
+			"fromNode": "g_china",
+			"fromSide": "right",
+			"toNode": "g_watch",
+			"toSide": "left",
+			"toEnd": "arrow",
+			"label": "MATCH 表决",
+			"color": "3"
+		},
+		{
+			"id": "e13",
+			"fromNode": "g_time",
+			"fromSide": "bottom",
+			"toNode": "conclusion",
+			"toSide": "top",
+			"toEnd": "arrow",
+			"label": "量价背离",
+			"color": "2"
+		},
+		{
+			"id": "e14",
+			"fromNode": "g_china",
+			"fromSide": "bottom",
+			"toNode": "conclusion",
+			"toSide": "top",
+			"toEnd": "arrow"
+		},
+		{
+			"id": "e15",
+			"fromNode": "g_watch",
+			"fromSide": "bottom",
+			"toNode": "conclusion",
+			"toSide": "top",
+			"toEnd": "arrow"
+		}
+	]
+}
