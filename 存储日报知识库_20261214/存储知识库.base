@@ -1,0 +1,140 @@
+# 存储周度知识库 · Obsidian Bases 过滤器配置（2026-12-14）
+# 作用：动态管理「节点/」目录下 18 个存储芯片原子节点（指标 / 机制 / 技术 / 公司 / 事件）
+# 数据源：匹配 frontmatter 包含 type: 存储节点 且带有 #存储 标签的笔记
+
+filters:
+  and:
+    - 'type == "存储节点"'
+    - file.hasTag("存储")
+
+formulas:
+  距验证天数: '((date(note["下次验证"]) - today()) / 86400000).round(0)'
+  紧迫度: 'if(formula["距验证天数"] < 0, "✅ 已过期待复核", if(formula["距验证天数"] <= 7, "🔥 决战本周", if(formula["距验证天数"] <= 30, "⏳ 30天内", "📅 中远期")))'
+  信号灯: 'if(note["信号"] == "利多", "🟢 利多", if(note["信号"] == "利空", "🔴 利空", "⚪ 中性"))'
+  星级: '"★".repeat(note["重要度"])'
+
+properties:
+  file.name:
+    displayName: 核心节点
+  note.节点类型:
+    displayName: 类型
+  note.赛道:
+    displayName: 赛道
+  note.核心数值:
+    displayName: 核心数值
+  note.阈值:
+    displayName: 观察 / 证伪阈值
+  note.状态:
+    displayName: 状态
+  note.下次验证:
+    displayName: 下次验证日
+  formula.信号灯:
+    displayName: 多空信号
+  formula.星级:
+    displayName: 重要度
+  formula.紧迫度:
+    displayName: 紧迫度
+  formula.距验证天数:
+    displayName: 剩余天数
+
+views:
+  # 视图 1：全景总表（按赛道分组，按重要度降序）
+  - type: table
+    name: 全景总表 · 按赛道
+    groupBy:
+      property: note.赛道
+      direction: ASC
+    order:
+      - file.name
+      - note.节点类型
+      - formula.信号灯
+      - formula.星级
+      - note.核心数值
+      - note.阈值
+      - note.状态
+      - note.下次验证
+    sort:
+      - property: note.重要度
+        direction: DESC
+
+  # 视图 2：决战周与 30 天验证雷达
+  - type: table
+    name: 验证雷达 · 30天内
+    filters:
+      and:
+        - 'note["状态"] != "已验证"'
+        - 'formula["距验证天数"] <= 30'
+    order:
+      - file.name
+      - formula.紧迫度
+      - formula.距验证天数
+      - note.下次验证
+      - note.阈值
+      - formula.信号灯
+    sort:
+      - property: formula.距验证天数
+        direction: ASC
+    summaries:
+      formula.距验证天数: Min
+
+  # 视图 3：利空与供给风险预警
+  - type: table
+    name: 风险与利空预警
+    filters:
+      and:
+        - 'note["信号"] == "利空"'
+    order:
+      - file.name
+      - note.赛道
+      - formula.星级
+      - note.核心数值
+      - note.阈值
+      - note.下次验证
+    sort:
+      - property: note.重要度
+        direction: DESC
+
+  # 视图 4：国产替代与地缘专题
+  - type: table
+    name: 国产替代与地缘专题
+    filters:
+      or:
+        - 'note["赛道"] == "国产"'
+        - 'note["赛道"] == "地缘"'
+        - file.hasTag("国产")
+    order:
+      - file.name
+      - note.节点类型
+      - formula.信号灯
+      - note.核心数值
+      - note.阈值
+      - note.下次验证
+    sort:
+      - property: note.重要度
+        direction: DESC
+
+  # 视图 5：五星核心节点带图卡片墙
+  - type: cards
+    name: 核心节点卡片墙
+    image: note.配图
+    filters:
+      and:
+        - 'note["重要度"] >= 4'
+    order:
+      - file.name
+      - formula.信号灯
+      - note.核心数值
+      - formula.紧迫度
+    sort:
+      - property: note.重要度
+        direction: DESC
+
+  # 视图 6：按节点类型快速索引
+  - type: list
+    name: 类型索引目录
+    groupBy:
+      property: note.节点类型
+      direction: ASC
+    order:
+      - file.name
+      - note.核心数值

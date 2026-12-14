@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>存储芯片周度全景 · Bento Grid 动态看板（2026-12-08 ~ 12-14）</title>
+
+  <!-- Tailwind CSS 3.0+ CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans SC"', '"PingFang SC"', '"Microsoft YaHei"', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: '#05070B',
+            card: '#0C1018',
+            accentBlue: '#2997FF',
+            accentGreen: '#30D158',
+            accentRed: '#FF453A',
+            accentAmber: '#FFD60A',
+            accentPurple: '#BF5AF2',
+            accentCyan: '#64D2FF',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: 中文粗体 + 英文极细点缀 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <!-- FontAwesome 6 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <!-- ECharts 5 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background-color: #05070B;
+      color: #F5F5F7;
+      overflow-x: hidden;
+      font-feature-settings: "tnum" 1;
+    }
+
+    /* 严格单高亮色自身透明度渐变（绝不跨色渐变） */
+    .glow-blue {
+      background: radial-gradient(circle at 88% 12%, rgba(41, 151, 255, 0.22) 0%, rgba(41, 151, 255, 0.05) 38%, rgba(41, 151, 255, 0) 70%);
+    }
+    .glow-green {
+      background: radial-gradient(circle at 88% 12%, rgba(48, 209, 88, 0.20) 0%, rgba(48, 209, 88, 0.04) 38%, rgba(48, 209, 88, 0) 70%);
+    }
+    .glow-red {
+      background: radial-gradient(circle at 88% 12%, rgba(255, 69, 58, 0.20) 0%, rgba(255, 69, 58, 0.04) 38%, rgba(255, 69, 58, 0) 70%);
+    }
+    .glow-amber {
+      background: radial-gradient(circle at 88% 12%, rgba(255, 214, 10, 0.18) 0%, rgba(255, 214, 10, 0.04) 38%, rgba(255, 214, 10, 0) 70%);
+    }
+    .glow-purple {
+      background: radial-gradient(circle at 88% 12%, rgba(191, 90, 242, 0.20) 0%, rgba(191, 90, 242, 0.04) 38%, rgba(191, 90, 242, 0) 70%);
+    }
+    .glow-cyan {
+      background: radial-gradient(circle at 88% 12%, rgba(100, 210, 255, 0.20) 0%, rgba(100, 210, 255, 0.04) 38%, rgba(100, 210, 255, 0) 70%);
+    }
+
+    /* 单色文字透明度渐变 */
+    .text-fade-white {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.58) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .text-fade-blue {
+      background: linear-gradient(180deg, rgba(41, 151, 255, 1) 0%, rgba(41, 151, 255, 0.45) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .text-fade-red {
+      background: linear-gradient(180deg, rgba(255, 69, 58, 1) 0%, rgba(255, 69, 58, 0.45) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .text-fade-green {
+      background: linear-gradient(180deg, rgba(48, 209, 88, 1) 0%, rgba(48, 209, 88, 0.45) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .text-fade-purple {
+      background: linear-gradient(180deg, rgba(191, 90, 242, 1) 0%, rgba(191, 90, 242, 0.45) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .text-fade-amber {
+      background: linear-gradient(180deg, rgba(255, 214, 10, 1) 0%, rgba(255, 214, 10, 0.45) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Bento 卡片基础质感与鼠标聚光灯 */
+    .bento-card {
+      position: relative;
+      background-color: #0B0F17;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 1.75rem;
+      overflow: hidden;
+      transition: border-color 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bento-card:hover {
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+    .bento-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.055), transparent 65%);
+    }
+    .bento-card:hover::after {
+      opacity: 1;
+    }
+
+    /* 顶部滚动进度条（单色蓝） */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #2997FF;
+      transform-origin: 0% 50%;
+      transform: scaleX(0);
+      z-index: 100;
+      box-shadow: 0 0 12px rgba(41, 151, 255, 0.7);
+    }
+
+    /* 极简微网格背景 */
+    .bg-grid-subtle {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    /* 自定义滚动条 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #05070B; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 999px; }
+  </style>
+</head>
+<body class="bg-grid-subtle antialiased selection:bg-accentBlue/30 selection:text-white">
+  <!-- 顶部 Apple 式滚动进度条 -->
+  <div id="scroll-progress"></div>
+
+  <!-- 悬浮磨砂导航栏 -->
+  <header class="sticky top-0 z-50 border-b border-white/10 bg-[#05070B]/75 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-3.5">
+      <div class="flex items-center gap-3">
+        <span class="flex h-7 w-7 items-center justify-center rounded-lg border border-accentBlue/40 bg-accentBlue/10 text-accentBlue">
+          <i class="fa-solid fa-microchip text-xs"></i>
+        </span>
+        <div>
+          <div class="text-sm font-bold tracking-tight text-white">存储周度全景</div>
+          <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-400">MEMORY INTELLIGENCE · 2026.12.08–12.14</div>
+        </div>
+      </div>
+      <nav class="hidden items-center gap-6 text-xs text-zinc-400 md:flex">
+        <a href="#sec-overview" class="transition hover:text-white">核心指标</a>
+        <a href="#sec-hbm-ddr6" class="transition hover:text-white">HBM & DDR6</a>
+        <a href="#sec-price-capex" class="transition hover:text-white">价格与扩产</a>
+        <a href="#sec-china" class="transition hover:text-white">国产与决战周</a>
+        <a href="#sec-obsidian" class="transition hover:text-white">Obsidian 资产台</a>
+      </nav>
+      <div class="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 font-mono text-[11px] text-zinc-300">
+        <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-accentGreen"></span>
+        <span>6 REPORTS SYNCED</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO SECTION (Apple Scroll-Linked) ==================== -->
+  <section id="sec-hero" class="relative mx-auto max-w-7xl px-6 pb-16 pt-20 md:pt-28">
+    <div id="hero-parallax" class="text-center">
+      <div class="mb-5 inline-flex items-center gap-2.5 rounded-full border border-accentBlue/30 bg-accentBlue/10 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.22em] text-accentBlue">
+        <i class="fa-solid fa-bolt"></i>
+        <span>SEMICONDUCTOR MEMORY WEEKLY BRIEFING · DEC 14, 2026</span>
+      </div>
+      <h1 class="mx-auto max-w-5xl text-4xl font-black leading-[1.12] tracking-tight text-fade-white sm:text-6xl md:text-7xl">
+        两条主线成型，定价权再分配
+      </h1>
+      <p class="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-zinc-400 md:text-lg">
+        JEDEC 首披 <span class="font-semibold text-white">DDR6</span> 定义 AI 推理新周期；HBM 份额从「一超」迈向「三足均势」；<span class="font-semibold text-white">12/15 川习会 · 12/17 美光财报 · 12/18 MATCH 窗口</span> 决定 2027 周期斜率。
+      </p>
+
+      <!-- Hero 超大视觉反差数字条 -->
+      <div class="mx-auto mt-14 grid max-w-5xl grid-cols-2 gap-4 md:grid-cols-4">
+        <div class="bento-card glow-blue p-6 text-left">
+          <div class="font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-400">JEDEC DDR6 PEAK</div>
+          <div class="mt-2 font-mono text-4xl font-bold tracking-tight text-fade-blue md:text-5xl">14.4<span class="text-xl">G</span></div>
+          <div class="mt-2 text-xs font-bold text-white">MT/s 起步 12800</div>
+          <div class="mt-0.5 text-[11px] text-zinc-400">96DQ 总线 · 128Gb 晶粒</div>
+        </div>
+        <div class="bento-card glow-purple p-6 text-left">
+          <div class="font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-400">HYNIX LEAD GAP</div>
+          <div class="mt-2 font-mono text-4xl font-bold tracking-tight text-fade-purple md:text-5xl">9<span class="text-xl">pct</span></div>
+          <div class="mt-2 text-xs font-bold text-white">领先优势骤缩 24pct</div>
+          <div class="mt-0.5 text-[11px] text-zinc-400">海力士 44% vs 三星 35%</div>
+        </div>
+        <div class="bento-card glow-red p-6 text-left">
+          <div class="font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-400">NAND 11M CONTRACT</div>
+          <div class="mt-2 font-mono text-4xl font-bold tracking-tight text-fade-red md:text-5xl">-8.0<span class="text-xl">%</span></div>
+          <div class="mt-2 text-xs font-bold text-white">终结 23 个月连涨</div>
+          <div class="mt-0.5 text-[11px] text-zinc-400">128Gb MLC 跌至 $28.2</div>
+        </div>
+        <div class="bento-card glow-green p-6 text-left">
+          <div class="font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-400">MICRON FY27Q1 GUIDE</div>
+          <div class="mt-2 font-mono text-4xl font-bold tracking-tight text-fade-green md:text-5xl">$61.5<span class="text-xl">B</span></div>
+          <div class="mt-2 text-xs font-bold text-white">毛利率 86.25% 明牌</div>
+          <div class="mt-0.5 text-[11px] text-zinc-400">叠加 $351.6亿 回购松绑</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 1: 定价锚五次摆动 & 核心总览 ==================== -->
+  <section id="sec-overview" class="mx-auto max-w-7xl px-6 py-10">
+    <div class="mb-6 flex items-end justify-between">
+      <div>
+        <div class="font-mono text-[11px] uppercase tracking-[0.24em] text-accentRed">01 / MARKET PRICING ANCHOR</div>
+        <h2 class="mt-1 text-2xl font-black tracking-tight text-white md:text-3xl">五交易日定价锚五次摆动：仓位修复而非风险出清</h2>
+      </div>
+      <span class="hidden font-mono text-xs text-zinc-500 md:inline">DATA: 2026-12-07 TO 12-13</span>
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <!-- 左侧 8 列：ECharts 定价锚振幅图 -->
+      <div class="bento-card glow-red p-6 lg:col-span-8" data-animate="bento">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-400">MICRON (MU) VS SOX VOLATILITY</div>
+            <h3 class="mt-1 text-lg font-bold text-white">美光单日/暗盘涨跌与费城半导体联动轨迹</h3>
+          </div>
+          <span class="rounded-full border border-accentRed/30 bg-accentRed/10 px-3 py-1 font-mono text-[11px] text-accentRed">
+            周末暗盘 $770.95 (+1.88%)
+          </span>
+        </div>
+        <div id="chart-anchor" class="mt-4 h-72 w-full"></div>
+      </div>
+
+      <!-- 右侧 4 列：KOSPI 反向信号超大数字卡 -->
+      <div class="bento-card glow-amber flex flex-col justify-between p-6 lg:col-span-4" data-animate="bento">
+        <div>
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-400">KOSPI WEIGHT SIGNAL</span>
+            <i class="fa-solid fa-triangle-exclamation text-accentAmber"></i>
+          </div>
+          <div class="mt-4 font-mono text-6xl font-black tracking-tighter text-fade-amber">44.6<span class="text-2xl">%</span></div>
+          <div class="mt-2 text-base font-bold text-white">三星 + 海力士占 KOSPI 跌破 45%</div>
+          <p class="mt-2 text-xs leading-relaxed text-zinc-400">
+            创 5 月 6 日以来 7 个月新低（6/25 高点曾达 57.11%）。7 月至 12/11 外资累计净卖出海力士 <span class="text-white font-semibold">44.65 万亿</span>、三星 <span class="text-white font-semibold">17.98 万亿</span>韩元。
+          </p>
+        </div>
+        <div class="mt-5 space-y-2.5 border-t border-white/10 pt-4 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-zinc-400">Nscale 暂停算力园区</span>
+            <span class="font-mono font-semibold text-accentRed">$450 亿</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-zinc-400">英伟达担保最大敞口</span>
+            <span class="font-mono font-semibold text-accentRed">$1,180 亿</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-zinc-400">博通全年 AI 指引上调</span>
+            <span class="font-mono font-semibold text-accentGreen">$1,250 亿</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 2: HBM 三足均势 & DDR6 勾线架构 ==================== -->
+  <section id="sec-hbm-ddr6" class="mx-auto max-w-7xl px-6 py-10">
+    <div class="mb-6 flex items-end justify-between">
+      <div>
+        <div class="font-mono text-[11px] uppercase tracking-[0.24em] text-accentBlue">02 / DUAL MEMORY ARCHITECTURE</div>
+        <h2 class="mt-1 text-2xl font-black tracking-tight text-white md:text-3xl">HBM 三足均势迁移 × DDR6 推理新主线</h2>
+      </div>
+      <span class="hidden font-mono text-xs text-zinc-500 md:inline">COUNTERPOINT Q3 · JEDEC DEC 14</span>
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <!-- 左侧 6 列：HBM 份额迁移 ECharts -->
+      <div class="bento-card glow-purple p-6 lg:col-span-6" data-animate="bento">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-400">GLOBAL HBM REVENUE SHARE</div>
+            <h3 class="mt-1 text-lg font-bold text-white">2025Q3 → 2026Q3：海力士领先缩至 9pct</h3>
+          </div>
+          <i class="fa-solid fa-chart-column text-accentPurple"></i>
+        </div>
+        <div id="chart-hbm-share" class="mt-4 h-64 w-full"></div>
+        <div class="mt-3 rounded-xl border border-white/10 bg-white/[0.02] p-3 text-xs text-zinc-300">
+          <span class="font-bold text-accentPurple">定价权变量：</span>三强 Q3 均已录得 HBM4 收入。只要全球 HBM 营收增速 > <span class="font-mono text-white">27.3%</span>，海力士收入仍增，但大客户议价空间已实质扩大。
+        </div>
+      </div>
+
+      <!-- 右侧 6 列：DDR6 简洁勾线 SVG 架构图 + 关键对比 -->
+      <div class="bento-card glow-blue flex flex-col justify-between p-6 lg:col-span-6" data-animate="bento">
+        <div>
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-400">JEDEC DDR6 PRELIMINARY SPEC · WIREFRAME</div>
+              <h3 class="mt-1 text-lg font-bold text-white">DDR6 简洁勾线架构：通用 DRAM 由 AI 定义</h3>
+            </div>
+            <span class="rounded-full border border-accentBlue/30 bg-accentBlue/10 px-2.5 py-0.5 font-mono text-[10px] text-accentBlue">2028–2029 COMMERCIAL</span>
+          </div>
+
+          <!-- 纯 SVG 简洁勾线图：DDR5 (133mm/64DQ) vs DDR6 (74mm/96DQ) -->
+          <div class="mt-5 rounded-2xl border border-white/10 bg-[#070A10] p-4">
+            <svg viewBox="0 0 560 175" class="h-auto w-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- DDR5 线框 -->
+              <text x="14" y="22" fill="#9CA3AF" font-family="JetBrains Mono" font-size="10" letter-spacing="1.5">DDR5 RDIMM · 133mm · 64DQ · MAX 9200 MT/s</text>
+              <rect x="14" y="32" width="460" height="36" rx="6" stroke="#4B5563" stroke-width="1.2" stroke-dasharray="4 3"/>
+              <g stroke="#6B7280" stroke-width="1">
+                <rect x="28" y="40" width="44" height="20" rx="2"/><rect x="82" y="40" width="44" height="20" rx="2"/>
+                <rect x="136" y="40" width="44" height="20" rx="2"/><rect x="190" y="40" width="44" height="20" rx="2"/>
+                <rect x="254" y="40" width="44" height="20" rx="2"/><rect x="308" y="40" width="44" height="20" rx="2"/>
+                <rect x="362" y="40" width="44" height="20" rx="2"/><rect x="416" y="40" width="44" height="20" rx="2"/>
+              </g>
+              <text x="486" y="54" fill="#6B7280" font-family="JetBrains Mono" font-size="11">64Gb/die</text>
+
+              <!-- 演进箭头 -->
+              <path d="M140 76 L140 94" stroke="#2997FF" stroke-width="1.3"/>
+              <path d="M135 89 L140 95 L145 89" stroke="#2997FF" stroke-width="1.3"/>
+              <text x="154" y="90" fill="#2997FF" font-family="JetBrains Mono" font-size="10">SIZE -44% · BUS +50% · DENSITY 2X · PSEUDO-CHANNEL</text>
+
+              <!-- DDR6 线框 -->
+              <text x="14" y="114" fill="#2997FF" font-family="JetBrains Mono" font-size="10" letter-spacing="1.5">DDR6 COMPACT · 74mm · 96DQ · 12800→14400 MT/s</text>
+              <rect x="14" y="124" width="260" height="40" rx="7" stroke="#2997FF" stroke-width="1.8" fill="rgba(41,151,255,0.06)"/>
+              <g stroke="#2997FF" stroke-width="1.2">
+                <rect x="26" y="132" width="52" height="24" rx="3"/><rect x="88" y="132" width="52" height="24" rx="3"/>
+                <rect x="150" y="132" width="52" height="24" rx="3"/><rect x="212" y="132" width="50" height="24" rx="3"/>
+              </g>
+              <line x1="286" y1="144" x2="330" y2="144" stroke="#2997FF" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <rect x="336" y="124" width="210" height="40" rx="7" stroke="rgba(41,151,255,0.45)" stroke-width="1.2"/>
+              <text x="350" y="141" fill="#F5F5F7" font-family="Noto Sans SC" font-size="11" font-weight="700">AI 推理 · 代理式 AI · 数据库</text>
+              <text x="350" y="156" fill="#9CA3AF" font-family="JetBrains Mono" font-size="9.5">128Gb/die · 互补 HBM 训练</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-3 gap-3 text-center">
+          <div class="rounded-2xl border border-white/10 bg-white/[0.02] p-3">
+            <div class="font-mono text-2xl font-bold text-accentBlue">+50%</div>
+            <div class="mt-0.5 text-[11px] text-zinc-400">初期带宽跃升</div>
+          </div>
+          <div class="rounded-2xl border border-white/10 bg-white/[0.02] p-3">
+            <div class="font-mono text-2xl font-bold text-white">74mm</div>
+            <div class="mt-0.5 text-[11px] text-zinc-400">高密主板适配</div>
+          </div>
+          <div class="rounded-2xl border border-white/10 bg-white/[0.02] p-3">
+            <div class="font-mono text-2xl font-bold text-accentCyan">2027H2</div>
+            <div class="mt-0.5 text-[11px] text-zinc-400">美光 1δ 爬坡</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 3: 四层价格分化 & 囚徒困境扩产 ==================== -->
+  <section id="sec-price-capex" class="mx-auto max-w-7xl px-6 py-10">
+    <div class="mb-6 flex items-end justify-between">
+      <div>
+        <div class="font-mono text-[11px] uppercase tracking-[0.24em] text-accentAmber">03 / PRICE DIVERGENCE & CAPEX DILEMMA</div>
+        <h2 class="mt-1 text-2xl font-black tracking-tight text-white md:text-3xl">价格四层撕裂与供给侧「囚徒困境式扩产」</h2>
+      </div>
+      <span class="hidden font-mono text-xs text-zinc-500 md:inline">MEMORYINDEX · TRENDFORCE · SEMI</span>
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <!-- 左侧 7 列：四层价格分化 ECharts -->
+      <div class="bento-card glow-cyan p-6 lg:col-span-7" data-animate="bento">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-400">FOUR-TIER PRICE SPLIT (30D / NOV CONTRACT)</div>
+            <h3 class="mt-1 text-lg font-bold text-white">高端 AI 坚挺（库存 ~10 天）vs 消费级率先反转</h3>
+          </div>
+          <span class="font-mono text-xs text-accentCyan">篮子同比 +318.6%</span>
+        </div>
+        <div id="chart-price-split" class="mt-4 h-72 w-full"></div>
+      </div>
+
+      <!-- 右侧 5 列：三强 TSV 扩产 ECharts -->
+      <div class="bento-card glow-amber p-6 lg:col-span-5" data-animate="bento">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-400">PRISONER'S DILEMMA TSV EXPANSION</div>
+            <h3 class="mt-1 text-lg font-bold text-white">三强 HBM TSV 月产能竞赛（万片）</h3>
+          </div>
+          <i class="fa-solid fa-industry text-accentAmber"></i>
+        </div>
+        <div id="chart-capex" class="mt-4 h-60 w-full"></div>
+        <div class="mt-2 grid grid-cols-2 gap-2 text-xs">
+          <div class="rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2">
+            <span class="text-zinc-400">美光客户保证金</span>
+            <div class="font-mono font-bold text-accentAmber">$127.5亿 (41.5% Capex)</div>
+          </div>
+          <div class="rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2">
+            <span class="text-zinc-400">HBM 投片 vs 位元</span>
+            <div class="font-mono font-bold text-white">30% 投片 / 13% 位元</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 4: 国产双线突围 & 决战周验证 ==================== -->
+  <section id="sec-china" class="mx-auto max-w-7xl px-6 py-10">
+    <div class="mb-6 flex items-end justify-between">
+      <div>
+        <div class="font-mono text-[11px] uppercase tracking-[0.24em] text-accentGreen">04 / CHINA BREAKTHROUGH & DECISIVE WEEK</div>
+        <h2 class="mt-1 text-2xl font-black tracking-tight text-white md:text-3xl">国产链软硬并进 · 本周三大硬节点定调 2027</h2>
+      </div>
+      <span class="hidden font-mono text-xs text-zinc-500 md:inline">ASCEND · CXMT · YMTC · MATCH ACT</span>
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <!-- 卡片 1：长鑫 + 长江存储 + 昇腾 -->
+      <div class="bento-card glow-green p-6 lg:col-span-4" data-animate="bento">
+        <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-accentGreen">DOMESTIC MEMORY SURGE</div>
+        <div class="mt-3 font-mono text-5xl font-black tracking-tight text-fade-green">39<span class="text-2xl">万片</span></div>
+        <div class="mt-1.5 text-base font-bold text-white">长江存储逆势扩产目标（2028）</div>
+        <p class="mt-2 text-xs leading-relaxed text-zinc-400">
+          中国 NAND 份额已达 <span class="text-white font-semibold">38.5%</span> 登顶，2027Q4 投片约为海力士 1.5 倍，武汉四厂国产设备率最高 <span class="text-white font-semibold">70%</span>。
+        </p>
+        <div class="mt-5 space-y-2.5 border-t border-white/10 pt-4 text-xs">
+          <div class="flex justify-between">
+            <span class="text-zinc-400">长鑫 HBM3E 初期良率</span>
+            <span class="font-mono font-bold text-accentGreen">~40% → 27Q2 50-70%</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-zinc-400">长鑫 LPDDR5X 突破</span>
+            <span class="font-semibold text-white">进入 Mate 80 · 惠普评估</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-zinc-400">华为昇腾 2026 发货</span>
+            <span class="font-mono font-bold text-white">突破 100 万颗</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-zinc-400">中芯 N+2 产能爬坡</span>
+            <span class="font-mono font-bold text-white">良率 >40% · 迈向 7万片</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 卡片 2：MiniMax 降显存依赖 99.4% + 确定性排序 -->
+      <div class="bento-card glow-purple p-6 lg:col-span-4" data-animate="bento">
+        <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-accentPurple">SOFTWARE-DEFINED MEMORY</div>
+        <div class="mt-3 font-mono text-5xl font-black tracking-tight text-fade-purple">-99.4<span class="text-2xl">%</span></div>
+        <div class="mt-1.5 text-base font-bold text-white">MiniMax MFlashKV 降显存成本</div>
+        <p class="mt-2 text-xs leading-relaxed text-zinc-400">
+          全国产 SSD 方案性能匹敌全显存方案，并与昇腾协同将上下文缓存缩至 1/4；中科曙光全闪存以 <span class="text-white font-semibold">100% 份额</span>中标高端存储。
+        </p>
+        <div class="mt-5 rounded-2xl border border-white/10 bg-white/[0.02] p-3.5">
+          <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">CHAIN CERTAINTY RANKING</div>
+          <div class="mt-2 flex flex-wrap items-center gap-1.5 text-xs font-bold">
+            <span class="rounded-lg border border-accentGreen/40 bg-accentGreen/10 px-2.5 py-1 text-accentGreen">1. 设备材料</span>
+            <i class="fa-solid fa-chevron-right text-[10px] text-zinc-500"></i>
+            <span class="rounded-lg border border-accentBlue/40 bg-accentBlue/10 px-2.5 py-1 text-accentBlue">2. 先进封装</span>
+            <i class="fa-solid fa-chevron-right text-[10px] text-zinc-500"></i>
+            <span class="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-zinc-200">3. 代工</span>
+            <i class="fa-solid fa-chevron-right text-[10px] text-zinc-500"></i>
+            <span class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-zinc-400">4. 国产HBM</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 卡片 3：决战周三大硬节点倒计时 -->
+      <div class="bento-card glow-red p-6 lg:col-span-4" data-animate="bento">
+        <div class="flex items-center justify-between">
+          <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-accentRed">DECISIVE WEEK CATALYSTS</div>
+          <i class="fa-solid fa-calendar-check text-accentRed"></i>
+        </div>
+        <h3 class="mt-2 text-lg font-bold text-white">本周三大硬验证节点</h3>
+        <div class="mt-4 space-y-3">
+          <div class="rounded-2xl border border-accentAmber/30 bg-accentAmber/5 p-3">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs font-bold text-accentAmber">12/15 周二晚</span>
+              <span class="text-[10px] font-mono text-zinc-400">G20 MIAMI</span>
+            </div>
+            <div class="mt-1 text-sm font-bold text-white">川习会 & 荷美沟通 MATCH</div>
+            <div class="mt-0.5 text-[11px] text-zinc-400">芯片管制预期与釜山协议续期</div>
+          </div>
+          <div class="rounded-2xl border border-accentRed/40 bg-accentRed/10 p-3">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs font-bold text-accentRed">12/17 盘后 / 12/18 05:30</span>
+              <span class="text-[10px] font-mono text-accentRed">CORE EVENT</span>
+            </div>
+            <div class="mt-1 text-sm font-bold text-white">美光 FY27Q1 财报 & 电话会</div>
+            <div class="mt-0.5 text-[11px] text-zinc-300">2027 供需表述 + NAND 首跌回应 + $351.6亿 回购</div>
+          </div>
+          <div class="rounded-2xl border border-white/15 bg-white/[0.03] p-3">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs font-bold text-white">12/18 周五</span>
+              <span class="text-[10px] font-mono text-zinc-400">SENATE RECESS</span>
+            </div>
+            <div class="mt-1 text-sm font-bold text-white">MATCH 法案表决窗口关闭</div>
+            <div class="mt-0.5 text-[11px] text-zinc-400">浸没式光刻全线管制 vs 中方 3D NAND 键合反制</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 5: OBSIDIAN 知识库交互工作台 (.base + .canvas) ==================== -->
+  <section id="sec-obsidian" class="mx-auto max-w-7xl px-6 py-12">
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <div class="font-mono text-[11px] uppercase tracking-[0.24em] text-accentCyan">05 / OBSIDIAN VAULT INTERACTIVE HUB</div>
+        <h2 class="mt-1 text-2xl font-black tracking-tight text-white md:text-3xl">Obsidian 三大资产在线预览台（Bases 过滤器 × Canvas 拓扑）</h2>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <span class="rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-zinc-300"><i class="fa-regular fa-file-lines mr-1.5 text-accentBlue"></i>存储周度深度分析_20261214.md</span>
+        <span class="rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-zinc-300"><i class="fa-solid fa-table-list mr-1.5 text-accentGreen"></i>存储知识库.base (18节点)</span>
+        <span class="rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-zinc-300"><i class="fa-solid fa-diagram-project mr-1.5 text-accentPurple"></i>存储周期全景.canvas</span>
+      </div>
+    </div>
+
+    <!-- 交互式 .base 过滤器工作台 -->
+    <div class="bento-card p-6" data-animate="bento">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+        <div class="flex flex-wrap gap-2" id="base-tabs">
+          <button data-filter="all" class="base-tab rounded-full border border-accentBlue/50 bg-accentBlue/15 px-3.5 py-1.5 text-xs font-bold text-accentBlue transition">全部节点 (18)</button>
+          <button data-filter="urgent" class="base-tab rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs text-zinc-300 transition hover:border-white/25">🔥 决战本周</button>
+          <button data-filter="bear" class="base-tab rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs text-zinc-300 transition hover:border-white/25">🔴 风险与利空</button>
+          <button data-filter="bull" class="base-tab rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs text-zinc-300 transition hover:border-white/25">🟢 利多催化</button>
+          <button data-filter="china" class="base-tab rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs text-zinc-300 transition hover:border-white/25">🇨🇳 国产与地缘</button>
+        </div>
+        <div class="font-mono text-[11px] text-zinc-400">OBSIDIAN BASES LIVE FILTER</div>
+      </div>
+
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full min-w-[760px] text-left text-xs">
+          <thead>
+            <tr class="border-b border-white/10 font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+              <th class="py-2.5 pr-4">原子节点</th>
+              <th class="py-2.5 pr-4">赛道</th>
+              <th class="py-2.5 pr-4">信号</th>
+              <th class="py-2.5 pr-4">核心数值</th>
+              <th class="py-2.5 pr-4">观察 / 证伪阈值</th>
+              <th class="py-2.5">下次验证</th>
+            </tr>
+          </thead>
+          <tbody id="base-tbody" class="divide-y divide-white/5 text-zinc-200"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Canvas 6色分区勾线拓扑摘要 -->
+    <div class="bento-card glow-blue mt-5 p-6" data-animate="bento">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-400">JSON CANVAS 1.0 · 6 COLOR ZONES · 28 NODES · 16 EDGES</div>
+          <h3 class="mt-1 text-lg font-bold text-white">Canvas 六色分区因果结构一览</h3>
+        </div>
+        <span class="font-mono text-xs text-accentBlue">assets/01~07.png 全量嵌入</span>
+      </div>
+      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
+        <div class="rounded-2xl border border-accentRed/35 bg-accentRed/5 p-3.5">
+          <div class="font-mono text-[10px] text-accentRed">COLOR 1 · RED</div>
+          <div class="mt-1 text-sm font-bold text-white">① 定价锚五摆</div>
+          <div class="mt-1 text-[11px] text-zinc-400">美光/费半震荡与 KOSPI 外资流向</div>
+        </div>
+        <div class="rounded-2xl border border-accentAmber/35 bg-accentAmber/5 p-3.5">
+          <div class="font-mono text-[10px] text-accentAmber">COLOR 2 · ORANGE</div>
+          <div class="mt-1 text-sm font-bold text-white">② 四层价格撕裂</div>
+          <div class="mt-1 text-[11px] text-zinc-400">NAND 23月首跌 vs HBM/eSSD 韧性</div>
+        </div>
+        <div class="rounded-2xl border border-accentCyan/35 bg-accentCyan/5 p-3.5">
+          <div class="font-mono text-[10px] text-accentCyan">COLOR 5 · CYAN</div>
+          <div class="mt-1 text-sm font-bold text-white">③ HBM 三足均势</div>
+          <div class="mt-1 text-[11px] text-zinc-400">海力士 44% vs 三星 35% 优势缩至 9pct</div>
+        </div>
+        <div class="rounded-2xl border border-accentPurple/35 bg-accentPurple/5 p-3.5">
+          <div class="font-mono text-[10px] text-accentPurple">COLOR 6 · PURPLE</div>
+          <div class="mt-1 text-sm font-bold text-white">④ DDR6 新主线</div>
+          <div class="mt-1 text-[11px] text-zinc-400">12800MT/s · 96DQ · AI 推理架构</div>
+        </div>
+        <div class="rounded-2xl border border-accentAmber/35 bg-accentAmber/5 p-3.5">
+          <div class="font-mono text-[10px] text-accentAmber">COLOR 3 · YELLOW</div>
+          <div class="mt-1 text-sm font-bold text-white">⑤ 囚徒困境扩产</div>
+          <div class="mt-1 text-[11px] text-zinc-400">三强 TSV 竞赛与 2027 晶圆反噬链</div>
+        </div>
+        <div class="rounded-2xl border border-accentGreen/35 bg-accentGreen/5 p-3.5">
+          <div class="font-mono text-[10px] text-accentGreen">COLOR 4 · GREEN</div>
+          <div class="mt-1 text-sm font-bold text-white">⑥ 国产与决战周</div>
+          <div class="mt-1 text-[11px] text-zinc-400">两存突破 · 昇腾百万 · 12/15–18 验证</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 页脚 -->
+  <footer class="border-t border-white/10 py-10 text-center text-xs text-zinc-500">
+    <div class="mx-auto max-w-7xl px-6">
+      <div class="font-mono uppercase tracking-[0.22em] text-zinc-400">OBSIDIAN MEMORY KNOWLEDGE VAULT · 2026-12-14</div>
+      <p class="mt-2">基于 2026-12-08 至 2026-12-14 共 6 份《半导体行业简报》交叉核验生成 · 仅供产业研究参考，不构成投资建议。</p>
+    </div>
+  </footer>
+
+  <!-- ==================== ECHARTS + BASE FILTER SCRIPT ==================== -->
+  <script>
+    // 1. 鼠标聚光灯效果
+    document.querySelectorAll('.bento-card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+        card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+      });
+    });
+
+    // 2. ECharts 主题公用配置
+    const axisLabelStyle = { color: '#9CA3AF', fontFamily: 'JetBrains Mono', fontSize: 11 };
+    const splitLineStyle = { lineStyle: { color: 'rgba(255,255,255,0.06)', type: 'dashed' } };
+
+    // 图表 1：定价锚五次摆动
+    const chartAnchor = echarts.init(document.getElementById('chart-anchor'));
+    chartAnchor.setOption({
+      backgroundColor: 'transparent',
+      tooltip: { trigger: 'axis', backgroundColor: '#0C1018', borderColor: 'rgba(255,255,255,0.15)', textStyle: { color: '#F5F5F7', fontSize: 12 } },
+      legend: { top: 0, right: 0, textStyle: { color: '#9CA3AF', fontSize: 11 } },
+      grid: { left: 42, right: 20, top: 38, bottom: 38 },
+      xAxis: {
+        type: 'category',
+        data: ['12/07 见顶论', '12/08 下调潮', '12/09 博通+回购', '12/10 融资失速', '12/12 技术反弹', '12/13 暗盘'],
+        axisLabel: axisLabelStyle,
+        axisLine: { lineStyle: { color: 'rgba(255,255,255,0.12)' } }
+      },
+      yAxis: { type: 'value', axisLabel: { ...axisLabelStyle, formatter: '{value}%' }, splitLine: splitLineStyle },
+      series: [
+        {
+          name: '美光 (MU)',
+          type: 'bar',
+          barWidth: 26,
+          data: [-6.73, -1.91, 11.11, -3.97, 6.62, 1.88].map(v => ({
+            value: v,
+            itemStyle: {
+              color: v >= 0 ? 'rgba(48,209,88,0.22)' : 'rgba(255,69,58,0.22)',
+              borderColor: v >= 0 ? '#30D158' : '#FF453A',
+              borderWidth: 1.8,
+              borderRadius: v >= 0 ? [6, 6, 0, 0] : [0, 0, 6, 6]
+            }
+          }))
+        },
+        {
+          name: '费城半导体 (SOX)',
+          type: 'line',
+          smooth: true,
+          symbolSize: 8,
+          lineStyle: { color: '#2997FF', width: 2.2 },
+          itemStyle: { color: '#05070B', borderColor: '#2997FF', borderWidth: 2 },
+          data: [-3.96, -0.65, 2.80, -4.69, 4.24, 0.90]
+        }
+      ]
+    });
+
+    // 图表 2：HBM 份额迁移
+    const chartHbm = echarts.init(document.getElementById('chart-hbm-share'));
+    chartHbm.setOption({
+      backgroundColor: 'transparent',
+      tooltip: { trigger: 'axis', backgroundColor: '#0C1018', borderColor: 'rgba(255,255,255,0.15)', textStyle: { color: '#F5F5F7' } },
+      legend: { top: 0, right: 0, textStyle: { color: '#9CA3AF', fontSize: 11 } },
+      grid: { left: 40, right: 16, top: 36, bottom: 28 },
+      xAxis: { type: 'category', data: ['SK海力士', '三星电子', '美光科技'], axisLabel: { color: '#F5F5F7', fontSize: 12 }, axisLine: { lineStyle: { color: 'rgba(255,255,255,0.12)' } } },
+      yAxis: { type: 'value', max: 65, axisLabel: { ...axisLabelStyle, formatter: '{value}%' }, splitLine: splitLineStyle },
+      series: [
+        {
+          name: '2025Q3',
+          type: 'bar',
+          barWidth: 28,
+          itemStyle: { color: 'rgba(156,163,175,0.18)', borderColor: '#9CA3AF', borderWidth: 1.5, borderRadius: [6, 6, 0, 0] },
+          label: { show: true, position: 'top', formatter: '{c}%', color: '#9CA3AF', fontFamily: 'JetBrains Mono', fontSize: 11 },
+          data: [56, 23, 21]
+        },
+        {
+          name: '2026Q3',
+          type: 'bar',
+          barWidth: 28,
+          label: { show: true, position: 'top', formatter: '{c}%', color: '#F5F5F7', fontFamily: 'JetBrains Mono', fontWeight: 'bold', fontSize: 12 },
+          data: [
+            { value: 44, itemStyle: { color: 'rgba(191,90,242,0.28)', borderColor: '#BF5AF2', borderWidth: 2, borderRadius: [6, 6, 0, 0] } },
+            { value: 35, itemStyle: { color: 'rgba(41,151,255,0.28)', borderColor: '#2997FF', borderWidth: 2, borderRadius: [6, 6, 0, 0] } },
+            { value: 21, itemStyle: { color: 'rgba(100,210,255,0.28)', borderColor: '#64D2FF', borderWidth: 2, borderRadius: [6, 6, 0, 0] } }
+          ]
+        }
+      ]
+    });
+
+    // 图表 3：四层价格分化
+    const chartPrice = echarts.init(document.getElementById('chart-price-split'));
+    chartPrice.setOption({
+      backgroundColor: 'transparent',
+      tooltip: { trigger: 'axis', backgroundColor: '#0C1018', borderColor: 'rgba(255,255,255,0.15)', textStyle: { color: '#F5F5F7' } },
+      grid: { left: 120, right: 48, top: 14, bottom: 24 },
+      xAxis: { type: 'value', axisLabel: { ...axisLabelStyle, formatter: '{value}%' }, splitLine: splitLineStyle },
+      yAxis: {
+        type: 'category',
+        inverse: true,
+        data: ['eSSD-30T ($4,682)', 'HBM3-24G ($200)', 'HBM3E-36G ($2,102)', 'DDR5-16G ($56.9)', 'NAND 128Gb (11月)', 'DDR4-8G ($41.2)'],
+        axisLabel: { color: '#E5E7EB', fontSize: 11 },
+        axisLine: { lineStyle: { color: 'rgba(255,255,255,0.12)' } }
+      },
+      series: [{
+        type: 'bar',
+        barWidth: 20,
+        label: { show: true, position: 'right', formatter: p => p.value === 0 ? '持稳' : (p.value > 0 ? `+${p.value}%` : `${p.value}%`), color: '#F5F5F7', fontFamily: 'JetBrains Mono', fontSize: 11 },
+        data: [
+          { value: 12.72, itemStyle: { color: 'rgba(48,209,88,0.25)', borderColor: '#30D158', borderWidth: 1.8, borderRadius: [0, 6, 6, 0] } },
+          { value: 0.14, itemStyle: { color: 'rgba(100,210,255,0.25)', borderColor: '#64D2FF', borderWidth: 1.8, borderRadius: [0, 6, 6, 0] } },
+          { value: 0, itemStyle: { color: 'rgba(41,151,255,0.25)', borderColor: '#2997FF', borderWidth: 1.8 } },
+          { value: -1.69, itemStyle: { color: 'rgba(255,214,10,0.25)', borderColor: '#FFD60A', borderWidth: 1.8, borderRadius: [6, 0, 0, 6] } },
+          { value: -8.00, itemStyle: { color: 'rgba(255,69,58,0.25)', borderColor: '#FF453A', borderWidth: 1.8, borderRadius: [6, 0, 0, 6] } },
+          { value: -11.19, itemStyle: { color: 'rgba(255,69,58,0.25)', borderColor: '#FF453A', borderWidth: 1.8, borderRadius: [6, 0, 0, 6] } }
+        ]
+      }]
+    });
+
+    // 图表 4：三强 TSV 扩产
+    const chartCapex = echarts.init(document.getElementById('chart-capex'));
+    chartCapex.setOption({
+      backgroundColor: 'transparent',
+      tooltip: { trigger: 'axis', backgroundColor: '#0C1018', borderColor: 'rgba(255,255,255,0.15)', textStyle: { color: '#F5F5F7' } },
+      legend: { top: 0, right: 0, textStyle: { color: '#9CA3AF', fontSize: 11 } },
+      grid: { left: 36, right: 16, top: 34, bottom: 24 },
+      xAxis: { type: 'category', data: ['三星', 'SK海力士', '美光'], axisLabel: { color: '#F5F5F7', fontSize: 12 }, axisLine: { lineStyle: { color: 'rgba(255,255,255,0.12)' } } },
+      yAxis: { type: 'value', max: 32, axisLabel: axisLabelStyle, splitLine: splitLineStyle },
+      series: [
+        { name: '2026前基期', type: 'bar', barWidth: 22, itemStyle: { color: 'rgba(156,163,175,0.2)', borderColor: '#9CA3AF', borderWidth: 1.5, borderRadius: [5, 5, 0, 0] }, data: [18, 20, 5] },
+        { name: '扩产目标', type: 'bar', barWidth: 22, itemStyle: { color: 'rgba(255,214,10,0.25)', borderColor: '#FFD60A', borderWidth: 1.8, borderRadius: [5, 5, 0, 0] }, label: { show: true, position: 'top', formatter: '{c}万', color: '#FFD60A', fontFamily: 'JetBrains Mono', fontSize: 11 }, data: [28, 26, 10] }
+      ]
+    });
+
+    window.addEventListener('resize', () => {
+      chartAnchor.resize(); chartHbm.resize(); chartPrice.resize(); chartCapex.resize();
+    });
+
+    // 3. Obsidian Bases 18 节点交互筛选器
+    const BASE_NODES = [
+      { name: 'DDR6初步规格披露', track: 'DRAM', signal: '利多', val: '12800-14400MT/s · 96DQ · 128Gb', th: '2027H2美光1δ量产爬坡', next: '2027-06-30', urgent: false, china: false },
+      { name: 'HBM三足均势迁移', track: 'HBM', signal: '中性', val: '海力士44% / 三星35% / 美光21%', th: '海力士领先优势跌破10pct(现9pct)', next: '2026-12-18', urgent: true, china: false },
+      { name: '美光FY27Q1财报决战', track: '财报', signal: '中性', val: '指引营收$615亿 · GM 86.25%', th: '2027供需表述 + HBM4锁价 + 回购', next: '2026-12-18', urgent: true, china: false },
+      { name: 'NAND合约23月首跌', track: 'NAND', signal: '利空', val: '128Gb MLC $28.2 (-8.0% MoM)', th: '2027Q1合约价是否跌超-5%', next: '2026-12-31', urgent: false, china: false },
+      { name: '存储四层分化格局', track: '价格', signal: '中性', val: 'HBM3E $2,102 / DDR4 30日-11.19%', th: 'eSSD 30日涨幅转负', next: '2026-12-25', urgent: false, china: false },
+      { name: '定价锚五次摆动', track: '市场', signal: '中性', val: '5交易日5度切换 · KOSPI权重44.6%', th: '三星+海力士占KOSPI重回45%上方', next: '2026-12-18', urgent: true, china: false },
+      { name: '囚徒困境式扩产', track: '供给', signal: '利空', val: '三星TSV +55.6% / 海力士 +30%', th: '2026 DRAM设备支出超$388亿', next: '2027-01-31', urgent: false, china: false },
+      { name: 'HBM反噬传导链', track: 'HBM', signal: '利空', val: '耗晶圆3x-4x · 投片30% vs 位元13%', th: 'Rubin Ultra单卡降至288GB(-25%)', next: '2027-03-31', urgent: false, china: false },
+      { name: 'AI融资失速与担保敞口', track: '宏观', signal: '利空', val: 'Nscale暂停$450亿 · NVDA担保$1,180亿', th: '一线云厂商2027 Capex下修', next: '2027-01-30', urgent: false, china: false },
+      { name: '博通1250亿AI指引', track: 'AI算力', signal: '利多', val: '全年AI指引$1,250亿 · Q1 +200%+', th: 'ASIC大客户订单持续性', next: '2027-03-05', urgent: false, china: false },
+      { name: '美光351亿回购松绑', track: '公司', signal: '利多', val: '授权$351.6亿 · 上季FCF $332亿', th: '电话会披露首季实际回购额', next: '2026-12-18', urgent: true, china: false },
+      { name: '三星500层NAND与HBM反击', track: '公司', signal: '利多', val: 'HBM份额35%(+12) · 500层V11', th: 'ISSCC 2027展示V11细节', next: '2027-02-15', urgent: false, china: false },
+      { name: 'SK海力士M15X与HBM4E', track: '公司', signal: '中性', val: 'HBM4E 12hi送样 · Q3营收104.6万亿韩元', th: 'HBM4E验证与$19/GB单价兑现', next: '2027-01-25', urgent: false, china: false },
+      { name: '长鑫HBM3E与LPDDR5X破局', track: '国产', signal: '利多', val: '份额9% · HBM3E良率40% · 入Mate80', th: '2027Q2良率达50-70% & 惠普LTA', next: '2027-04-30', urgent: false, china: true },
+      { name: '长江存储逆势扩产39万片', track: '国产', signal: '利多', val: '月产能20→39万片 · 中国份额38.5%', th: '四厂300层+国产设备率70%', next: '2027-06-30', urgent: false, china: true },
+      { name: '华为昇腾百万发货与产能瓶颈', track: '国产', signal: '利多', val: '2026破百万 · 中芯N+2爬向7万片', th: '2027Q1昇腾960DT(288GB)交付', next: '2027-03-31', urgent: false, china: true },
+      { name: 'MiniMax降显存依赖99.4%', track: 'AI算力', signal: '中性', val: 'MFlashKV全国产SSD降本99.4%', th: '主流推理框架广泛采纳SSD卸载', next: '2027-03-15', urgent: false, china: true },
+      { name: 'MATCH法案与3DNAND反制', track: '地缘', signal: '利空', val: 'NDAA纳入MATCH · 中方限键合出口', th: '12/15川习会 & 12/18参院定稿', next: '2026-12-18', urgent: true, china: true }
+    ];
+
+    function renderBaseTable(mode) {
+      const tbody = document.getElementById('base-tbody');
+      const filtered = BASE_NODES.filter(n => {
+        if (mode === 'urgent') return n.urgent;
+        if (mode === 'bear') return n.signal === '利空';
+        if (mode === 'bull') return n.signal === '利多';
+        if (mode === 'china') return n.china;
+        return true;
+      });
+      tbody.innerHTML = filtered.map(n => {
+        const sigCls = n.signal === '利多'
+          ? 'text-accentGreen border-accentGreen/35 bg-accentGreen/10'
+          : n.signal === '利空'
+            ? 'text-accentRed border-accentRed/35 bg-accentRed/10'
+            : 'text-zinc-300 border-white/15 bg-white/5';
+        return `<tr class="hover:bg-white/[0.025] transition">
+          <td class="py-3 pr-4 font-bold text-white">${n.name}</td>
+          <td class="py-3 pr-4 font-mono text-zinc-400">${n.track}</td>
+          <td class="py-3 pr-4"><span class="rounded-full border px-2 py-0.5 text-[10px] font-bold ${sigCls}">${n.signal}</span></td>
+          <td class="py-3 pr-4 font-mono text-zinc-200">${n.val}</td>
+          <td class="py-3 pr-4 text-zinc-400">${n.th}</td>
+          <td class="py-3 font-mono ${n.urgent ? 'text-accentRed font-bold' : 'text-zinc-400'}">${n.next}</td>
+        </tr>`;
+      }).join('');
+    }
+    renderBaseTable('all');
+
+    document.querySelectorAll('.base-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.base-tab').forEach(b => {
+          b.className = 'base-tab rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs text-zinc-300 transition hover:border-white/25';
+        });
+        btn.className = 'base-tab rounded-full border border-accentBlue/50 bg-accentBlue/15 px-3.5 py-1.5 text-xs font-bold text-accentBlue transition';
+        renderBaseTable(btn.dataset.filter);
+      });
+    });
+  </script>
+
+  <!-- ==================== FRAMER MOTION / MOTION CDN APPLE SCROLL EFFECTS ==================== -->
+  <script type="module">
+    try {
+      // 通过 CDN 引入 Framer Motion 官方 Motion 引擎（支持 scroll / inView / animate / spring）
+      const { animate, scroll, inView, spring } = await import('https://cdn.jsdelivr.net/npm/motion@11.11.13/+esm');
+
+      // 1. 顶部滚动进度条联动
+      scroll(animate('#scroll-progress', { scaleX: [0, 1] }, { ease: 'linear' }));
+
+      // 2. Hero 区 Apple 官网式滚动视差缩放
+      const heroEl = document.getElementById('hero-parallax');
+      if (heroEl) {
+        scroll(
+          animate(heroEl, { opacity: [1, 0.35], y: [0, 48], scale: [1, 0.96] }, { ease: 'easeOut' }),
+          { target: document.getElementById('sec-hero'), offset: ['start start', 'end start'] }
+        );
+      }
+
+      // 3. Bento 卡片随鼠标向下滚动弹性揭示
+      document.querySelectorAll('[data-animate="bento"]').forEach((el, idx) => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(32px) scale(0.98)';
+        inView(el, () => {
+          animate(
+            el,
+            { opacity: [0, 1], y: [32, 0], scale: [0.98, 1] },
+            { duration: 0.72, delay: (idx % 3) * 0.08, easing: spring({ stiffness: 120, damping: 20 }) }
+          );
+        }, { amount: 0.15 });
+      });
+    } catch (err) {
+      // 离线/网络受限时优雅回退，确保内容始终可见
+      document.querySelectorAll('[data-animate="bento"]').forEach(el => {
+        el.style.opacity = '1';
+        el.style.transform = 'none';
+      });
+    }
+  </script>
+</body>
+</html>
